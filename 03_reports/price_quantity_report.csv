@@ -1,0 +1,72 @@
+﻿Nhom,ChiTieu,GiaTri,TyLe_%,HanhDong,GhiChu
+1. Tổng quan,Số dòng trước xử lý,541909.0,,,
+1. Tổng quan,Số dòng sau xử lý,536425.0,98.99,,
+1. Tổng quan,Số dòng bị loại,5484.0,1.01,,
+1. Tổng quan,UnitPrice = 0,2515.0,0.464,,
+1. Tổng quan,UnitPrice < 0,2.0,0.0,,
+1. Tổng quan,Quantity < 0,10624.0,1.96,,
+2. Phân loại,NEGATIVE_PRICE,2.0,0.0,Loại,UnitPrice < 0 (bút toán 'Adjust bad debt')
+2. Phân loại,ZERO_QTY,0.0,0.0,Loại,Quantity = 0
+2. Phân loại,STOCK_ADJUSTMENT,1336.0,0.247,Loại,"UnitPrice = 0 và Quantity < 0: điều chỉnh kho (hỏng, mất, huỷ, kiểm kê)"
+2. Phân loại,FREE_GIFT,40.0,0.007,Loại (TotalSpent = 0),"UnitPrice = 0, Quantity > 0, có CustomerID: hàng tặng khách"
+2. Phân loại,ZERO_PRICE_ENTRY,1139.0,0.21,Loại,"UnitPrice = 0, Quantity > 0, không CustomerID: lỗi nhập liệu / ghi chú nội bộ"
+2. Phân loại,SPECIAL_CODE,2963.0,0.547,Loại,"StockCode không phải sản phẩm (POST, DOT, M, AMAZONFEE, BANK CHARGES, ...)"
+2. Phân loại,CANCEL_RETURN,8702.0,1.606,"Giữ, TotalSpent âm (bàn giao NV xử lý hoá đơn huỷ)","Hoá đơn 'C', Quantity < 0, UnitPrice > 0: hàng trả / huỷ"
+2. Phân loại,NEG_QTY_OTHER,0.0,0.0,Loại,Quantity < 0 nhưng không phải hoá đơn huỷ
+2. Phân loại,EXTREME_QTY,4.0,0.001,Loại,|Quantity| vượt ngưỡng log-IQR (k=3) - gồm cả đơn mua và đơn huỷ tương ứng
+2. Phân loại,NORMAL_SALE,527723.0,97.382,Giữ,Giao dịch bán hàng bình thường
+3. UnitPrice <= 0,Giá âm (bad debt) | Nợ xấu (bad debt),2.0,0.08,,
+3. UnitPrice <= 0,Hàng tặng (có CustomerID) | Tên sản phẩm bình thường (giá = 0),34.0,1.35,,
+3. UnitPrice <= 0,Hàng tặng (có CustomerID) | Mẫu / trưng bày / test,6.0,0.24,,
+3. UnitPrice <= 0,Lỗi nhập liệu / nội bộ (không CustomerID) | Không có mô tả,592.0,23.52,,
+3. UnitPrice <= 0,Lỗi nhập liệu / nội bộ (không CustomerID) | Tên sản phẩm bình thường (giá = 0),370.0,14.7,,
+3. UnitPrice <= 0,Lỗi nhập liệu / nội bộ (không CustomerID) | Thất lạc / kiểm kê,107.0,4.25,,
+3. UnitPrice <= 0,Lỗi nhập liệu / nội bộ (không CustomerID) | Ghi chú khác,30.0,1.19,,
+3. UnitPrice <= 0,Lỗi nhập liệu / nội bộ (không CustomerID) | Kênh online (dotcom/amazon/ebay),27.0,1.07,,
+3. UnitPrice <= 0,Lỗi nhập liệu / nội bộ (không CustomerID) | Sai mã / bán nhầm bộ,10.0,0.4,,
+3. UnitPrice <= 0,Lỗi nhập liệu / nội bộ (không CustomerID) | Mẫu / trưng bày / test,2.0,0.08,,
+3. UnitPrice <= 0,Lỗi nhập liệu / nội bộ (không CustomerID) | Hư hỏng / huỷ bỏ,1.0,0.04,,
+3. UnitPrice <= 0,Điều chỉnh kho (Quantity < 0) | Không có mô tả,862.0,34.25,,
+3. UnitPrice <= 0,Điều chỉnh kho (Quantity < 0) | Hư hỏng / huỷ bỏ,183.0,7.27,,
+3. UnitPrice <= 0,Điều chỉnh kho (Quantity < 0) | Thất lạc / kiểm kê,159.0,6.32,,
+3. UnitPrice <= 0,Điều chỉnh kho (Quantity < 0) | Ghi chú khác,50.0,1.99,,
+3. UnitPrice <= 0,Điều chỉnh kho (Quantity < 0) | Kênh online (dotcom/amazon/ebay),40.0,1.59,,
+3. UnitPrice <= 0,Điều chỉnh kho (Quantity < 0) | Sai mã / bán nhầm bộ,26.0,1.03,,
+3. UnitPrice <= 0,Điều chỉnh kho (Quantity < 0) | Tên sản phẩm bình thường (giá = 0),9.0,0.36,,
+3. UnitPrice <= 0,Điều chỉnh kho (Quantity < 0) | Mẫu / trưng bày / test,7.0,0.28,,
+4. Ngưỡng,Quantity cực đoan (log-IQR k=3),14641.0,,Loại nếu vượt,
+4. Ngưỡng,Quantity cao (log-IQR k=1.5),401.3,,Cảnh báo,
+4. Ngưỡng,TotalSpent cao (log-IQR k=3),1738.2,,Cảnh báo,
+4. Ngưỡng,Tỷ lệ giá/ trung vị StockCode (trên),10.0,,Cảnh báo,
+4. Ngưỡng,Tỷ lệ giá/ trung vị StockCode (dưới),0.1,,Cảnh báo,
+4. Ngưỡng,TotalSpent_capped (phân vị 99.9%),748.44,,Winsorize,
+5. Cờ cảnh báo (giữ lại),FLAG_HIGH_QTY,637.0,0.119,Chỉ đánh dấu,Số lượng lớn (khách sỉ)
+5. Cờ cảnh báo (giữ lại),FLAG_PRICE_SUSPECT,446.0,0.083,Chỉ đánh dấu,Đơn giá lệch xa giá thường của mã
+5. Cờ cảnh báo (giữ lại),FLAG_HIGH_VALUE,134.0,0.025,Chỉ đánh dấu,Giá trị đơn dòng quá lớn
+6. Trước/Sau,Thống kê Quantity | Trước - min,-80995.0,,,
+6. Trước/Sau,Thống kê Quantity | Trước - trung vị,3.0,,,
+6. Trước/Sau,Thống kê Quantity | Trước - trung bình,9.5522,,,
+6. Trước/Sau,Thống kê Quantity | Trước - phân vị 99%,100.0,,,
+6. Trước/Sau,Thống kê Quantity | Trước - max,80995.0,,,
+6. Trước/Sau,Thống kê Quantity | Trước - độ lệch chuẩn,218.0812,,,
+6. Trước/Sau,Thống kê Quantity | Sau - min,-9360.0,,,
+6. Trước/Sau,Thống kê Quantity | Sau - trung vị,3.0,,,
+6. Trước/Sau,Thống kê Quantity | Sau - trung bình,9.8895,,,
+6. Trước/Sau,Thống kê Quantity | Sau - phân vị 99%,100.0,,,
+6. Trước/Sau,Thống kê Quantity | Sau - max,4800.0,,,
+6. Trước/Sau,Thống kê Quantity | Sau - độ lệch chuẩn,40.5946,,,
+6. Trước/Sau,Thống kê UnitPrice | Trước - min,-11062.06,,,
+6. Trước/Sau,Thống kê UnitPrice | Trước - trung vị,2.08,,,
+6. Trước/Sau,Thống kê UnitPrice | Trước - trung bình,4.6111,,,
+6. Trước/Sau,Thống kê UnitPrice | Trước - phân vị 99%,18.0,,,
+6. Trước/Sau,Thống kê UnitPrice | Trước - max,38970.0,,,
+6. Trước/Sau,Thống kê UnitPrice | Trước - độ lệch chuẩn,96.7599,,,
+6. Trước/Sau,Thống kê UnitPrice | Sau - min,0.03,,,
+6. Trước/Sau,Thống kê UnitPrice | Sau - trung vị,2.08,,,
+6. Trước/Sau,Thống kê UnitPrice | Sau - trung bình,3.284,,,
+6. Trước/Sau,Thống kê UnitPrice | Sau - phân vị 99%,16.63,,,
+6. Trước/Sau,Thống kê UnitPrice | Sau - max,649.5,,,
+6. Trước/Sau,Thống kê UnitPrice | Sau - độ lệch chuẩn,4.4972,,,
+6. Trước/Sau,TotalSpent sau xử lý | tổng,9792310.43,,,
+6. Trước/Sau,TotalSpent sau xử lý | max,38970.0,,,
+6. Trước/Sau,TotalSpent_capped | max,748.44,,,

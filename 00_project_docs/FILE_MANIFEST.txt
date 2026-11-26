@@ -1,0 +1,61 @@
+ONLINE RETAIL PROJECT - FILE MANIFEST
+======================================
+
+README.md
+  Master context, quy trình 5 phase, phân công 5 thành viên và mục tiêu dự án.
+
+main.py
+  Pipeline Data Cleaning hợp nhất (Phase 2): đọc dữ liệu gốc, chạy 5 module không double-count,
+  áp dụng bảng rule ưu tiên thống nhất và xuất dữ liệu sạch + báo cáo before/after.
+
+00_project_docs/
+  RULES_TO_FINALIZE.md              Phase 1 Audit: đối chiếu code/report, overlap, xung đột và bảng rule cuối.
+  MODEL_COMPARISON_REPORT.md        Phase 4-5: báo cáo đánh giá & so sánh Decision Tree vs SVM.
+  FILE_MANIFEST.txt                 Danh mục cấu trúc file và vai trò từng thành phần trong dự án.
+
+01_data/
+  raw/
+    Online Retail.xlsx              Dataset gốc UCI Online Retail (541.909 dòng x 8 cột).
+
+02_cleaning/
+  01_phuc_missing_customers.py      Module TV1 (Phúc): phân tích & phân loại thiếu CustomerID (R1..R6).
+  02_quan_cancellation.py           Module TV2 (Quân): phân loại hủy đơn (C), điều chỉnh kho, mua hợp lệ.
+  03_phong_beo_price_quantity.py    Module TV3 (Phong béo): kiểm tra UnitPrice, Quantity, Extreme Qty, TotalSpent.
+  04_phong_gay_special_stockcode.py Module TV4 (Phong gầy): phân loại StockCode sản phẩm thật vs mã đặc biệt.
+  05_thuan_duplicate_consistency.py Module TV5 (Thuận): phát hiện exact duplicate + gắn cờ consistency.
+
+03_reports/
+  missing_customers_report.csv              Báo cáo của TV1.
+  cancellation_report.csv                   Báo cáo của TV2.
+  price_quantity_report.csv                 Báo cáo của TV3.
+  special_stockcode_report.csv              Báo cáo của TV4.
+  duplicate_consistency_report.csv          Báo cáo duplicate bản đầu của TV5.
+  duplicate_consistency_report_enhanced.csv Báo cáo duplicate + consistency theo từng dòng (TV5).
+  duplicate_group_summary.csv               Báo cáo duplicate tổng hợp theo nhóm (TV5).
+
+04_processed/
+  cleaned_transactions.csv          Dataset giao dịch sạch cuối cùng (399.655 dòng).
+  cleaning_before_after.csv         Bảng so sánh các chỉ số Before / After khi làm sạch.
+  cleaning_removal_summary.csv      Thống kê số dòng giữ/loại theo từng FinalReason (tổng = 541.909).
+
+05_feature_engineering/
+  customer_features.py              Phase 3: aggregate customer-level, chia History/Prediction chống leakage.
+  customer_dataset.csv              Dataset mức khách hàng (3.612 khách hàng, 13 features + Return).
+  feature_summary.csv               Thống kê mô tả các feature số.
+
+06_modeling/
+  common.py                         Tiện ích dùng chung (FEATURE_COLS, train/test split, metrics, CM).
+  evaluate_compare.py               Script chạy cả 2 model và xuất bảng so sánh.
+  decision_tree/
+    decision_tree.py                Model 1: Decision Tree Classifier + GridSearchCV.
+  svm/
+    svm.py                          Model 2: StandardScaler + SVC + GridSearchCV.
+
+07_results/
+  evaluation_results.csv            Bảng tổng hợp chỉ số đánh giá Decision Tree vs SVM.
+  confusion_matrix/
+    decision_tree_cm.csv            Confusion matrix của Decision Tree trên tập test.
+    svm_cm.csv                      Confusion matrix của SVM trên tập test.
+  figures/
+    decision_tree_feature_importance.csv  Độ quan trọng của từng feature từ Decision Tree.
+    decision_tree_rules.txt               Luật quyết định (max_depth=3) của Decision Tree.

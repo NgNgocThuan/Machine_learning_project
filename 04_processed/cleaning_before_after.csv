@@ -1,0 +1,13 @@
+﻿Metric,Before,After
+Total Rows,541909.0,399655.0
+Exact Duplicate Extra Rows,5268.0,0.0
+Missing CustomerID Rows,135080.0,0.0
+Unique Customers,4372.0,4361.0
+Unique Invoices,25900.0,21781.0
+Unique StockCodes,4070.0,3676.0
+"Cancellation Rows (C, Qty < 0)",9288.0,8504.0
+Total Net Revenue (TotalSpent),9747747.93,8265476.93
+Quantity Min,-80995.0,-9360.0
+Quantity Max,80995.0,4800.0
+UnitPrice Min,-11062.06,0.001
+UnitPrice Max,38970.0,649.5

@@ -1,0 +1,17 @@
+# Unrelated local scan file (>100MB)
+wiztree_c_scan.csv
+
+# Python cache
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.pytest_cache/
+
+# Virtual environments & IDE
+.venv/
+venv/
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

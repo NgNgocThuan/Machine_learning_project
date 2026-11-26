@@ -1,0 +1,4 @@
+﻿Phan_Loai_Giao_Dich,So_Luong_Dong,Ty_Le_Phan_Tram,So_Hoa_Don_Duy_Nhat,So_Dong_Co_CustomerID,So_Dong_Thieu_CustomerID,So_Dong_Doi_Chieu_Duoc_Don_Goc,Tong_So_Luong_San_Pham,Tong_Gia_Tri_Giao_Dich,Quy_Tac_Xu_Ly
+"Dieu chinh kho / Loi (Khong ma C, Qty < 0)",1336,0.2465,1336,0,1336,0,-206957,0.0,Loai bo (Khong phai giao dich khach hang)
+"Huy don / Hoan tra (Ma C, Qty < 0)",9288,1.7139,3836,8905,383,3189,-277574,-896812.49,Giu lai voi nhan Huy_Don_Hoan_Tra de tinh doanh thu rong
+Mua hang hop le (Qty > 0),531285,98.0395,20728,397924,133361,0,5660981,10644560.42,Giu lai (Giao dich mua hop le)

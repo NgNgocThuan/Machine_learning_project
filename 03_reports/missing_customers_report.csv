@@ -1,0 +1,115 @@
+﻿Phần,Hạng mục,Chỉ tiêu,Số lượng,Cơ sở (mẫu số),Tỷ lệ (%),Ghi chú
+1. Tổng quan,Toàn bộ dữ liệu,Tổng số dòng giao dịch,541909,541909,100.0,
+1. Tổng quan,CustomerID,Dòng thiếu CustomerID,135080,541909,24.93,
+1. Tổng quan,CustomerID,Dòng có CustomerID,406829,541909,75.07,Dùng cho mô hình
+1. Tổng quan,Description,Dòng thiếu Description,1454,541909,0.27,
+1. Tổng quan,Description,Dòng thiếu Description và cũng thiếu CustomerID,1454,1454,100.0,100% dòng thiếu Description đều thiếu CustomerID
+1. Tổng quan,Description,Dòng thiếu Description có UnitPrice = 0,1454,1454,100.0,"Là dòng điều chỉnh kho, không phải giao dịch bán"
+1. Tổng quan,CustomerID,Dòng thiếu CustomerID bị trùng lặp hoàn toàn,43,135080,0.03,
+2. Mức hóa đơn,Hóa đơn,Tổng số hóa đơn,25900,25900,100.0,
+2. Mức hóa đơn,Hóa đơn,Hóa đơn thiếu CustomerID toàn bộ dòng,3710,25900,14.32,
+2. Mức hóa đơn,Hóa đơn,Hóa đơn thiếu CustomerID một phần,0,25900,0.0,= 0 nên không thể điền từ các dòng cùng hóa đơn
+2. Mức hóa đơn,Hóa đơn,Hóa đơn có nhiều hơn 1 CustomerID,0,25900,0.0,
+3. Theo tháng,2010-12,Dòng thiếu CustomerID,15631,42481,36.8,
+3. Theo tháng,2010-12,Hóa đơn thiếu CustomerID,317,2025,15.65,
+3. Theo tháng,2010-12,Doanh thu của dòng thiếu CustomerID (chỉ dòng hợp lệ),251032.25,823746.14,30.47,
+3. Theo tháng,2011-01,Dòng thiếu CustomerID,13235,35147,37.66,
+3. Theo tháng,2011-01,Hóa đơn thiếu CustomerID,240,1476,16.26,
+3. Theo tháng,2011-01,Doanh thu của dòng thiếu CustomerID (chỉ dòng hợp lệ),121919.52,691364.56,17.63,
+3. Theo tháng,2011-02,Dòng thiếu CustomerID,7344,27707,26.51,
+3. Theo tháng,2011-02,Hóa đơn thiếu CustomerID,191,1393,13.71,
+3. Theo tháng,2011-02,Doanh thu của dòng thiếu CustomerID (chỉ dòng hợp lệ),76494.54,523631.89,14.61,
+3. Theo tháng,2011-03,Dòng thiếu CustomerID,8926,36748,24.29,
+3. Theo tháng,2011-03,Hóa đơn thiếu CustomerID,364,1983,18.36,
+3. Theo tháng,2011-03,Doanh thu của dòng thiếu CustomerID (chỉ dòng hợp lệ),122138.6,717639.36,17.02,
+3. Theo tháng,2011-04,Dòng thiếu CustomerID,6718,29916,22.46,
+3. Theo tháng,2011-04,Hóa đơn thiếu CustomerID,360,1744,20.64,
+3. Theo tháng,2011-04,Doanh thu của dòng thiếu CustomerID (chỉ dòng hợp lệ),68608.26,537808.62,12.76,
+3. Theo tháng,2011-05,Dòng thiếu CustomerID,8122,37030,21.93,
+3. Theo tháng,2011-05,Hóa đơn thiếu CustomerID,313,2162,14.48,
+3. Theo tháng,2011-05,Doanh thu của dòng thiếu CustomerID (chỉ dòng hợp lệ),91941.46,770536.02,11.93,
+3. Theo tháng,2011-06,Dòng thiếu CustomerID,9038,36874,24.51,
+3. Theo tháng,2011-06,Hóa đơn thiếu CustomerID,305,2012,15.16,
+3. Theo tháng,2011-06,Doanh thu của dòng thiếu CustomerID (chỉ dòng hợp lệ),100526.21,761739.9,13.2,
+3. Theo tháng,2011-07,Dòng thiếu CustomerID,12016,39518,30.41,
+3. Theo tháng,2011-07,Hóa đơn thiếu CustomerID,334,1927,17.33,
+3. Theo tháng,2011-07,Doanh thu của dòng thiếu CustomerID (chỉ dòng hợp lệ),119130.18,719221.19,16.56,
+3. Theo tháng,2011-08,Dòng thiếu CustomerID,7622,35284,21.6,
+3. Theo tháng,2011-08,Hóa đơn thiếu CustomerID,193,1737,11.11,
+3. Theo tháng,2011-08,Doanh thu của dòng thiếu CustomerID (chỉ dòng hợp lệ),113794.48,759138.38,14.99,
+3. Theo tháng,2011-09,Dòng thiếu CustomerID,9404,50226,18.72,
+3. Theo tháng,2011-09,Hóa đơn thiếu CustomerID,249,2327,10.7,
+3. Theo tháng,2011-09,Doanh thu của dòng thiếu CustomerID (chỉ dòng hợp lệ),105751.79,1058590.17,9.99,
+3. Theo tháng,2011-10,Dòng thiếu CustomerID,10047,60742,16.54,
+3. Theo tháng,2011-10,Hóa đơn thiếu CustomerID,374,2637,14.18,
+3. Theo tháng,2011-10,Doanh thu của dòng thiếu CustomerID (chỉ dòng hợp lệ),115660.51,1154979.3,10.01,
+3. Theo tháng,2011-11,Dòng thiếu CustomerID,19113,84711,22.56,
+3. Theo tháng,2011-11,Hóa đơn thiếu CustomerID,376,3462,10.86,
+3. Theo tháng,2011-11,Doanh thu của dòng thiếu CustomerID (chỉ dòng hợp lệ),347678.95,1509496.33,23.03,
+3. Theo tháng,2011-12,Dòng thiếu CustomerID,7864,25525,30.81,
+3. Theo tháng,2011-12,Hóa đơn thiếu CustomerID,94,1015,9.26,
+3. Theo tháng,2011-12,Doanh thu của dòng thiếu CustomerID (chỉ dòng hợp lệ),120599.89,638792.68,18.88,
+4. Theo loại hóa đơn,Bán hàng (số),Dòng thiếu CustomerID,134694,532618,25.29,
+4. Theo loại hóa đơn,Bán hàng (số),Hóa đơn thiếu CustomerID,3525,22061,15.98,
+4. Theo loại hóa đơn,Bán hàng (số),Doanh thu của dòng thiếu CustomerID (chỉ dòng hợp lệ),1744214.58,10655622.48,16.37,
+4. Theo loại hóa đơn,Hóa đơn hủy (C),Dòng thiếu CustomerID,383,9288,4.12,
+4. Theo loại hóa đơn,Hóa đơn hủy (C),Hóa đơn thiếu CustomerID,182,3836,4.74,
+4. Theo loại hóa đơn,Hóa đơn hủy (C),Doanh thu của dòng thiếu CustomerID (chỉ dòng hợp lệ),0,0,,
+4. Theo loại hóa đơn,Điều chỉnh nợ xấu (A),Dòng thiếu CustomerID,3,3,100.0,100% thiếu
+4. Theo loại hóa đơn,Điều chỉnh nợ xấu (A),Hóa đơn thiếu CustomerID,3,3,100.0,
+4. Theo loại hóa đơn,Điều chỉnh nợ xấu (A),Doanh thu của dòng thiếu CustomerID (chỉ dòng hợp lệ),11062.06,11062.06,100.0,
+5. Theo quốc gia,Bahrain,Dòng thiếu CustomerID,2,19,10.53,
+5. Theo quốc gia,Bahrain,Hóa đơn thiếu CustomerID,2,4,50.0,
+5. Theo quốc gia,Bahrain,Doanh thu của dòng thiếu CustomerID (chỉ dòng hợp lệ),205.74,754.14,27.28,
+5. Theo quốc gia,EIRE,Dòng thiếu CustomerID,711,8196,8.67,
+5. Theo quốc gia,EIRE,Hóa đơn thiếu CustomerID,41,360,11.39,
+5. Theo quốc gia,EIRE,Doanh thu của dòng thiếu CustomerID (chỉ dòng hợp lệ),17908.06,283453.96,6.32,
+5. Theo quốc gia,France,Dòng thiếu CustomerID,66,8557,0.77,
+5. Theo quốc gia,France,Hóa đơn thiếu CustomerID,3,461,0.65,
+5. Theo quốc gia,France,Doanh thu của dòng thiếu CustomerID (chỉ dòng hợp lệ),691.06,209715.11,0.33,
+5. Theo quốc gia,Hong Kong,Dòng thiếu CustomerID,288,288,100.0,100% thiếu
+5. Theo quốc gia,Hong Kong,Hóa đơn thiếu CustomerID,15,15,100.0,
+5. Theo quốc gia,Hong Kong,Doanh thu của dòng thiếu CustomerID (chỉ dòng hợp lệ),15691.8,15691.8,100.0,
+5. Theo quốc gia,Israel,Dòng thiếu CustomerID,47,297,15.82,
+5. Theo quốc gia,Israel,Hóa đơn thiếu CustomerID,3,9,33.33,
+5. Theo quốc gia,Israel,Doanh thu của dòng thiếu CustomerID (chỉ dòng hợp lệ),913.57,8135.26,11.23,
+5. Theo quốc gia,Portugal,Dòng thiếu CustomerID,39,1519,2.57,
+5. Theo quốc gia,Portugal,Hóa đơn thiếu CustomerID,1,71,1.41,
+5. Theo quốc gia,Portugal,Doanh thu của dòng thiếu CustomerID (chỉ dòng hợp lệ),307.21,33747.1,0.91,
+5. Theo quốc gia,Switzerland,Dòng thiếu CustomerID,125,2002,6.24,
+5. Theo quốc gia,Switzerland,Hóa đơn thiếu CustomerID,3,74,4.05,
+5. Theo quốc gia,Switzerland,Doanh thu của dòng thiếu CustomerID (chỉ dòng hợp lệ),645.95,57089.9,1.13,
+5. Theo quốc gia,United Kingdom,Dòng thiếu CustomerID,133600,495478,26.96,
+5. Theo quốc gia,United Kingdom,Hóa đơn thiếu CustomerID,3637,23494,15.48,
+5. Theo quốc gia,United Kingdom,Doanh thu của dòng thiếu CustomerID (chỉ dòng hợp lệ),1716830.53,9025222.08,19.02,
+5. Theo quốc gia,Unspecified,Dòng thiếu CustomerID,202,446,45.29,
+5. Theo quốc gia,Unspecified,Hóa đơn thiếu CustomerID,5,13,38.46,
+5. Theo quốc gia,Unspecified,Doanh thu của dòng thiếu CustomerID (chỉ dòng hợp lệ),2082.72,4749.79,43.85,
+5. Theo quốc gia,(tổng hợp),Số quốc gia không có dòng thiếu CustomerID,29,38,76.32,
+6. Kiểm tra xác định khách,Cùng InvoiceNo,Dòng thiếu có thể điền từ dòng cùng hóa đơn,0,135080,0.0,Không khả thi: hóa đơn thiếu toàn bộ dòng
+6. Kiểm tra xác định khách,Cùng (InvoiceDate + Country),Nhóm hóa đơn đã biết trùng thời điểm+quốc gia mà cùng 1 khách (độ chính xác),158,1362,11.6,Quá thấp -> không đáng tin
+6. Kiểm tra xác định khách,Cùng (InvoiceDate + Country),Hóa đơn thiếu có hóa đơn đã biết trùng thời điểm+quốc gia (độ phủ),359,3710,9.68,Độ phủ thấp
+6. Kiểm tra xác định khách,Số hóa đơn liền kề,Cặp hóa đơn liền kề cùng 1 khách,1051,18535,5.67,Quá thấp -> không dùng được
+6. Kiểm tra xác định khách,Kết luận,Không xác định được khách từ thông tin hiện có -> KHÔNG điền CustomerID,1,1,100.0,Xử lý theo quy tắc R1-R6
+7. Quy tắc xử lý,R1_ADJUSTMENT_INVOICE,Số dòng,3,135080,0.0,Hóa đơn điều chỉnh nợ xấu (InvoiceNo bắt đầu bằng 'A') -> loại
+7. Quy tắc xử lý,R1_ADJUSTMENT_INVOICE,Số hóa đơn,3,3710,0.08,
+7. Quy tắc xử lý,R2_MISSING_DESCRIPTION,Số dòng,1454,135080,1.08,"Thiếu Description (toàn bộ UnitPrice = 0, là điều chỉnh kho) -> loại"
+7. Quy tắc xử lý,R2_MISSING_DESCRIPTION,Số hóa đơn,1454,3710,39.19,
+7. Quy tắc xử lý,R3_CANCELLED,Số dòng,383,135080,0.28,Hóa đơn hủy (InvoiceNo bắt đầu bằng 'C') không rõ khách -> loại
+7. Quy tắc xử lý,R3_CANCELLED,Số hóa đơn,182,3710,4.91,
+7. Quy tắc xử lý,R4_NON_PRODUCT_CODE,Số dòng,769,135080,0.57,"StockCode dịch vụ/phí (POST, DOT, M, ...) -> loại"
+7. Quy tắc xử lý,R4_NON_PRODUCT_CODE,Số hóa đơn,765,3710,20.62,
+7. Quy tắc xử lý,R5_INVALID_VALUE,Số dòng,1019,135080,0.75,UnitPrice <= 0 hoặc Quantity <= 0 -> loại
+7. Quy tắc xử lý,R5_INVALID_VALUE,Số hóa đơn,667,3710,17.98,
+7. Quy tắc xử lý,R6_ANONYMOUS_SALE,Số dòng,131452,135080,97.31,"Bán hàng hợp lệ nhưng không rõ khách -> giữ riêng (khách vãng lai), KHÔNG đưa vào mô hình mức khách hàng"
+7. Quy tắc xử lý,R6_ANONYMOUS_SALE,Số hóa đơn,1371,3710,36.95,
+8. Top mã sản phẩm thiếu CustomerID,DOT,Số dòng thiếu CustomerID,694,135080,0.51,DOTCOM POSTAGE
+8. Top mã sản phẩm thiếu CustomerID,85099B,Số dòng thiếu CustomerID,497,135080,0.37,JUMBO BAG RED RETROSPOT
+8. Top mã sản phẩm thiếu CustomerID,21931,Số dòng thiếu CustomerID,414,135080,0.31,JUMBO STORAGE BAG SUKI
+8. Top mã sản phẩm thiếu CustomerID,22411,Số dòng thiếu CustomerID,388,135080,0.29,JUMBO SHOPPER VINTAGE RED PAISLEY
+8. Top mã sản phẩm thiếu CustomerID,20712,Số dòng thiếu CustomerID,372,135080,0.28,JUMBO BAG WOODLAND ANIMALS
+8. Top mã sản phẩm thiếu CustomerID,22197,Số dòng thiếu CustomerID,358,135080,0.27,POPCORN HOLDER
+8. Top mã sản phẩm thiếu CustomerID,22386,Số dòng thiếu CustomerID,348,135080,0.26,JUMBO BAG PINK POLKADOT
+8. Top mã sản phẩm thiếu CustomerID,22379,Số dòng thiếu CustomerID,341,135080,0.25,RECYCLING BAG RETROSPOT 
+8. Top mã sản phẩm thiếu CustomerID,21731,Số dòng thiếu CustomerID,328,135080,0.24,RED TOADSTOOL LED NIGHT LIGHT
+8. Top mã sản phẩm thiếu CustomerID,21935,Số dòng thiếu CustomerID,326,135080,0.24,SUKI  SHOULDER BAG

@@ -1,0 +1,12 @@
+﻿Feature,Importance
+Frequency,0.5886
+UniqueProducts,0.0975
+Recency,0.0965
+Monetary,0.0634
+CustomerTenureDays,0.0499
+TotalQuantity,0.037
+AverageQuantityPerInvoice,0.0304
+AverageOrderValue,0.0263
+CancellationCount,0.0103
+ReturnCount,0.0
+IsUK,0.0

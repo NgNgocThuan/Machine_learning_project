@@ -1,9 +1,3 @@
-# -*- coding: utf-8 -*-
-"""
-Tiện ích dùng chung cho các mô hình trong 06_modeling/.
-Đảm bảo Decision Tree và SVM dùng chung tập đặc trưng và cùng 1 cách chia Train/Test.
-"""
-
 from __future__ import annotations
 
 from pathlib import Path
@@ -77,4 +71,3 @@ def save_confusion_matrix(y_true, y_pred, out_path: Path) -> pd.DataFrame:
     )
     cm_df.to_csv(out_path, encoding="utf-8-sig")
     return cm_df
-

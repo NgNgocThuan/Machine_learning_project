@@ -1,9 +1,3 @@
-# -*- coding: utf-8 -*-
-"""
-Chạy huấn luyện, đánh giá và so sánh Decision Tree vs. Support Vector Machine (SVM).
-Xuất kết quả ra 07_results/evaluation_results.csv.
-"""
-
 from __future__ import annotations
 
 import sys
@@ -16,9 +10,9 @@ sys.path.insert(0, str(MODELING_DIR / "decision_tree"))
 sys.path.insert(0, str(MODELING_DIR / "svm"))
 sys.path.insert(0, str(MODELING_DIR))
 
-from common import RESULTS_DIR  # noqa: E402
-from decision_tree import train_and_evaluate as run_dt  # noqa: E402
-from svm import train_and_evaluate as run_svm  # noqa: E402
+from common import RESULTS_DIR
+from decision_tree import train_and_evaluate as run_dt
+from svm import train_and_evaluate as run_svm
 
 
 def main():
@@ -39,4 +33,3 @@ def main():
 
 if __name__ == "__main__":
     main()
-

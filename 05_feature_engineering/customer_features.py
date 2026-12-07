@@ -1,13 +1,3 @@
-# -*- coding: utf-8 -*-
-"""
-Phase 3: Customer-level Aggregation & Feature Engineering (Zero Data Leakage).
-
-Nguyên tắc chống Data Leakage:
-- History Period   : 2010-12-01 -> 2011-09-30 23:59:59 (dùng để tính toàn bộ Features).
-- Prediction Period: 2011-10-01 -> 2011-12-09 12:50:00 (CHỈ dùng để gán nhãn Return = 0/1).
-- Tập khách hàng   : Các khách hàng có ít nhất 1 giao dịch mua hợp lệ trong History Period.
-"""
-
 from __future__ import annotations
 
 import argparse
@@ -37,12 +27,10 @@ def build_customer_dataset(
     history_df = df[df["InvoiceDate"] <= cutoff].copy()
     future_df = df[df["InvoiceDate"] > cutoff].copy()
 
-    # Chỉ giữ giao dịch mua hợp lệ để tính các chỉ số mua hàng
     hist_sales = history_df[~history_df["IsCancellation"]].copy()
     hist_cancels = history_df[history_df["IsCancellation"]].copy()
     fut_sales = future_df[~future_df["IsCancellation"]].copy()
 
-    # Aggregate từ giao dịch mua hợp lệ trong History Period
     sales_agg = hist_sales.groupby("CustomerID").agg(
         FirstPurchaseDate=("InvoiceDate", "min"),
         LastPurchaseDate=("InvoiceDate", "max"),
@@ -54,24 +42,20 @@ def build_customer_dataset(
         PrimaryCountry=("Country", lambda s: s.mode().iloc[0] if len(s) else "Unknown"),
     ).reset_index()
 
-    # Doanh thu ròng (bao gồm cả đơn hủy trong History Period)
     net_agg = history_df.groupby("CustomerID").agg(
         Monetary=("TotalSpent", "sum"),
     ).reset_index()
 
-    # Thống kê hủy đơn trong History Period
     cancel_agg = hist_cancels.groupby("CustomerID").agg(
         CancellationCount=("InvoiceNo", "nunique"),
         ReturnCount=("RowID", "size"),
     ).reset_index()
 
-    # Gộp tất cả trên tập khách hàng đã từng mua trong History Period
     cust = sales_agg.merge(net_agg, on="CustomerID", how="left")
     cust = cust.merge(cancel_agg, on="CustomerID", how="left")
     cust["CancellationCount"] = cust["CancellationCount"].fillna(0).astype(int)
     cust["ReturnCount"] = cust["ReturnCount"].fillna(0).astype(int)
 
-    # Feature dẫn xuất
     cust["Recency"] = (cutoff - cust["LastPurchaseDate"]).dt.total_seconds().div(86400.0).round(2)
     cust["CustomerTenureDays"] = (cust["LastPurchaseDate"] - cust["FirstPurchaseDate"]).dt.total_seconds().div(86400.0).round(2)
     cust["AverageOrderValue"] = (cust["GrossMonetary"] / cust["Frequency"]).round(2)
@@ -81,11 +65,9 @@ def build_customer_dataset(
     cust["Monetary_capped"] = cust["Monetary_capped"].round(2)
     cust["IsUK"] = (cust["PrimaryCountry"] == "United Kingdom").astype(int)
 
-    # Gán nhãn Return từ Prediction Period (CHỈ tính khách có mua hàng hợp lệ trong tương lai)
     returned_customers = set(fut_sales["CustomerID"].unique())
     cust["Return"] = cust["CustomerID"].isin(returned_customers).astype(int)
 
-    # Chọn cột xuất cuối cùng
     feature_cols = [
         "CustomerID",
         "Recency",
@@ -106,7 +88,6 @@ def build_customer_dataset(
     ]
     cust = cust[feature_cols].sort_values("CustomerID").reset_index(drop=True)
 
-    # Thống kê mô tả các feature số
     num_cols = [
         "Recency", "Frequency", "Monetary", "GrossMonetary", "Monetary_capped",
         "TotalQuantity", "UniqueProducts", "AverageOrderValue",
@@ -140,4 +121,3 @@ def main():
 
 if __name__ == "__main__":
     main()
-

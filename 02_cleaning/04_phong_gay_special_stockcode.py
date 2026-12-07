@@ -1,4 +1,3 @@
-
 import re
 import sys
 from pathlib import Path
@@ -55,12 +54,10 @@ QUY_TAC_LOAI = "LOAI"
 
 
 def chuan_hoa_ma(ma_hang):
-    """Bỏ khoảng trắng hai đầu và viết hoa để so khớp ổn định (m và M là một mã)."""
     return str(ma_hang).strip().upper()
 
 
 def phan_loai_ma_san_pham(ma_hang):
-    """Trả về tên nhóm của một StockCode."""
     ma = chuan_hoa_ma(ma_hang)
     if ma in TU_DIEN_MA_DAC_BIET:
         return TU_DIEN_MA_DAC_BIET[ma]
@@ -73,9 +70,7 @@ def phan_loai_ma_san_pham(ma_hang):
 
 
 def gan_nhom_ma(du_lieu):
-    """Thêm hai cột NhomMa và LaSanPham vào bản sao của du_lieu."""
     ket_qua = du_lieu.copy()
-    # Chỉ phân loại trên các mã duy nhất rồi map lại, nhanh hơn apply trên 541k dòng.
     bang_nhom = {ma: phan_loai_ma_san_pham(ma) for ma in ket_qua["StockCode"].unique()}
     ket_qua["NhomMa"] = ket_qua["StockCode"].map(bang_nhom)
     ket_qua["LaSanPham"] = ket_qua["NhomMa"].isin(NHOM_DUOC_GIU)
@@ -83,10 +78,6 @@ def gan_nhom_ma(du_lieu):
 
 
 def thong_ke_ma_dac_biet(du_lieu):
-    """
-    Thống kê từng mã không thuộc nhóm SAN_PHAM (mã đặc biệt).
-    Mỗi dòng của kết quả là một StockCode.
-    """
     co_nhom = gan_nhom_ma(du_lieu)
     can_thong_ke = co_nhom[co_nhom["NhomMa"] != NHOM_SAN_PHAM].copy()
     can_thong_ke["MaChuanHoa"] = can_thong_ke["StockCode"].map(chuan_hoa_ma)
@@ -121,7 +112,6 @@ def thong_ke_ma_dac_biet(du_lieu):
 
 
 def thong_ke_truoc_sau(du_lieu_truoc, du_lieu_sau):
-    """Bảng so sánh số lượng trước và sau khi loại dòng không phải sản phẩm."""
     def tom_tat(bang):
         san_pham = bang[bang["StockCode"].map(phan_loai_ma_san_pham).isin(NHOM_DUOC_GIU)]
         return {
@@ -140,16 +130,6 @@ def thong_ke_truoc_sau(du_lieu_truoc, du_lieu_sau):
 
 
 def xu_ly_ma_dac_biet(du_lieu, giu_cot_phu=False):
-    """
-    Loại các dòng không phải sản phẩm thật (phí vận chuyển, phí dịch vụ, chiết khấu,
-    điều chỉnh thủ công, hàng mẫu, voucher). Giữ sản phẩm thật, kể cả mã ngoài mẫu.
-
-    Tham số
-        du_lieu      DataFrame gốc có đủ 8 cột của Online Retail.
-        giu_cot_phu  True nếu muốn giữ thêm hai cột NhomMa và LaSanPham.
-    Trả về
-        DataFrame mới, không sửa du_lieu.
-    """
     co_nhom = gan_nhom_ma(du_lieu)
     sach = co_nhom[co_nhom["LaSanPham"]]
     if not giu_cot_phu:
@@ -157,19 +137,7 @@ def xu_ly_ma_dac_biet(du_lieu, giu_cot_phu=False):
     return sach.reset_index(drop=True)
 
 
-
 def tinh_dac_trung_san_pham(du_lieu):
-    """
-    Tính ba đặc trưng cho từng khách hàng, chỉ dựa trên dòng sản phẩm thật.
-
-    SoSanPhamKhacNhau  số StockCode sản phẩm khác nhau đã mua
-    TongSoLuong        tổng Quantity của dòng sản phẩm
-    TongChiTieu        tổng Quantity x UnitPrice của dòng sản phẩm
-
-    Phí vận chuyển, phí dịch vụ và chiết khấu không cộng vào TongChiTieu.
-    Việc xử lý hóa đơn hủy và hoàn trả do NV2 quyết định; hàm này chỉ cộng
-    những gì còn lại trong du_lieu.
-    """
     co_nhom = gan_nhom_ma(du_lieu)
     san_pham = co_nhom[co_nhom["LaSanPham"] & co_nhom["CustomerID"].notna()].copy()
     san_pham["MaChuanHoa"] = san_pham["StockCode"].map(chuan_hoa_ma)
@@ -181,9 +149,7 @@ def tinh_dac_trung_san_pham(du_lieu):
     ).reset_index()
 
 
-
 def doc_du_lieu_goc(duong_dan):
-    """Đọc file gốc, ép InvoiceNo và StockCode về chuỗi để không mất mã dạng chữ."""
     return pd.read_excel(duong_dan, dtype={"InvoiceNo": str, "StockCode": str})
 
 

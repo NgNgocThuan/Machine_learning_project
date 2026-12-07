@@ -1,8 +1,3 @@
-# -*- coding: utf-8 -*-
-"""
-Model 2: Support Vector Machine (SVC + StandardScaler) dự đoán khách hàng quay lại (Return = 0/1).
-"""
-
 from __future__ import annotations
 
 import sys
@@ -14,7 +9,7 @@ from sklearn.preprocessing import StandardScaler
 from sklearn.svm import SVC
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from common import (  # noqa: E402
+from common import (
     CM_DIR,
     compute_metrics,
     load_train_test,
@@ -81,4 +76,3 @@ def train_and_evaluate() -> dict:
 
 if __name__ == "__main__":
     train_and_evaluate()
-

@@ -1,23 +1,3 @@
-# -*- coding: utf-8 -*-
-"""
-Pipeline Data Cleaning hợp nhất cho dự án UCI Online Retail.
-
-Luồng xử lý (không double-count, giữ nguyên 5 module thành viên trong 02_cleaning/):
-1. Đọc dữ liệu gốc 01_data/raw/Online Retail.xlsx và tạo RowID (dòng Excel gốc = index + 2).
-2. Chạy logic nhận diện từ 5 module trên cùng DataFrame gốc:
-   - TV5 (Thuận): Exact duplicate trên 8 cột gốc.
-   - TV1 (Phúc): Missing CustomerID & phân loại R1..R6.
-   - TV2 (Quân): Hóa đơn hủy (C, Quantity < 0) & điều chỉnh kho (non-C, Quantity < 0).
-   - TV4 (Phong gầy): Phân loại StockCode sản phẩm thật (kể cả PADS, DCGS*) vs non-product.
-   - TV3 (Phong béo): UnitPrice < 0, UnitPrice == 0, Quantity == 0, Extreme Quantity (log-IQR k=3),
-                      TotalSpent, TotalSpent_capped (winsorize 99.9%) và cờ cảnh báo FLAG_*.
-3. Gộp cờ và áp dụng bảng quy tắc ưu tiên thống nhất (mỗi RowID có đúng 1 FinalDecision & 1 FinalReason).
-4. Xuất:
-   - 04_processed/cleaned_transactions.csv
-   - 04_processed/cleaning_before_after.csv
-   - 04_processed/cleaning_removal_summary.csv
-"""
-
 from __future__ import annotations
 
 import argparse
@@ -48,7 +28,6 @@ def build_cleaning_pipeline(
     outdir = Path(outdir)
     outdir.mkdir(parents=True, exist_ok=True)
 
-    # Load 5 member modules
     m1 = _load_module("m1_missing", "02_cleaning/01_phuc_missing_customers.py")
     m2 = _load_module("m2_cancel", "02_cleaning/02_quan_cancellation.py")
     m3 = _load_module("m3_pq", "02_cleaning/03_phong_beo_price_quantity.py")
@@ -66,39 +45,32 @@ def build_cleaning_pipeline(
     ]
     inv_str = df["InvoiceNo"].astype(str).str.strip().str.upper()
 
-    # 1) TV5: Exact duplicate (trên 8 cột gốc, giữ dòng RowID nhỏ nhất làm đại diện)
     is_dup_extra = df.duplicated(subset=orig_cols, keep="first")
 
-    # 2) TV1: Missing CustomerID
     is_missing_cust = df["CustomerID"].isna()
     _, unid_df, _ = m1.handle_missing_customers(df_raw)
     missing_reason = pd.Series("", index=df.index, dtype=object)
     missing_reason.loc[unid_df.index] = unid_df["missing_reason"]
 
-    # 3) TV2: Cancellation vs Stock Adjustment
     is_cancel = inv_str.str.startswith("C", na=False) & (df["Quantity"] < 0)
     is_adj_invoice = inv_str.str.startswith("A", na=False)
     is_neg_non_c = (~inv_str.str.startswith("C", na=False)) & (df["Quantity"] < 0)
 
-    # 4) TV4: Unified StockCode classification (keeps PADS & DCGS*)
     m4_df = m4.gan_nhom_ma(df_raw)
     is_product_code = m4_df["LaSanPham"].astype(bool)
     stock_group = m4_df["NhomMa"]
 
-    # 5) TV3: Price / Quantity anomalies & warning flags
     q, p = df["Quantity"], df["UnitPrice"]
     is_neg_price = p < 0
     is_zero_price = p == 0
     is_zero_qty = q == 0
 
-    # Ngưỡng Extreme Quantity tính trên tập bán sạch (Quantity > 0, UnitPrice > 0, sản phẩm thật, không phải C)
     clean_base = (q > 0) & (p > 0) & is_product_code & (~inv_str.str.startswith("C", na=False))
     qty_extreme_thr = m3.log_iqr_fence(q[clean_base], m3.IQR_K_EXTREME)
     qty_high_thr = m3.log_iqr_fence(q[clean_base], m3.IQR_K_HIGH)
     val_extreme_thr = m3.log_iqr_fence((q * p)[clean_base], m3.IQR_K_EXTREME)
     is_extreme_qty = q.abs() > qty_extreme_thr
 
-    # Gán đúng 1 FinalReason theo thứ tự ưu tiên (không double-count)
     conditions = [
         is_dup_extra,
         is_missing_cust,
@@ -127,20 +99,17 @@ def build_cleaning_pipeline(
     df["StockCodeGroup"] = stock_group.values
     df["MissingCustomerReason"] = missing_reason.values
 
-    # Lọc dữ liệu sạch
     df_clean = df[df["FinalDecision"] == "KEEP"].copy()
     df_clean["CustomerID"] = df_clean["CustomerID"].astype("int64").astype(str)
     df_clean["InvoiceNo"] = df_clean["InvoiceNo"].astype(str).str.strip()
     df_clean["StockCode"] = df_clean["StockCode"].astype(str).str.strip()
     df_clean["Description"] = df_clean["Description"].astype(str).str.strip()
 
-    # TotalSpent & TotalSpent_capped (winsorize trên giao dịch mua dương)
     df_clean["TotalSpent"] = (df_clean["Quantity"] * df_clean["UnitPrice"]).round(2)
     pos_spent = df_clean.loc[df_clean["TotalSpent"] > 0, "TotalSpent"]
     spent_cap = float(pos_spent.quantile(m3.WINSOR_Q))
     df_clean["TotalSpent_capped"] = df_clean["TotalSpent"].clip(upper=spent_cap)
 
-    # Cờ cảnh báo cho tập sạch (chỉ đánh dấu, không loại)
     normal_mask = df_clean["FinalReason"] == "KEEP_NORMAL_SALE"
     grp = df_clean.loc[normal_mask].groupby("StockCode")["UnitPrice"]
     med_price = grp.transform("median")
@@ -155,7 +124,6 @@ def build_cleaning_pipeline(
         (ratio > m3.PRICE_RATIO_HIGH) | (ratio < m3.PRICE_RATIO_LOW)
     ).fillna(False)
 
-    # Sắp xếp cột gọn gàng
     out_cols = [
         "RowID", "InvoiceNo", "StockCode", "Description", "Quantity",
         "InvoiceDate", "UnitPrice", "CustomerID", "Country",
@@ -165,7 +133,6 @@ def build_cleaning_pipeline(
     ]
     df_clean = df_clean[out_cols].reset_index(drop=True)
 
-    # Báo cáo tổng hợp lý do (tổng = 541.909, không double-count)
     reason_counts = (
         df.groupby(["FinalDecision", "FinalReason"])
         .size()
@@ -176,7 +143,6 @@ def build_cleaning_pipeline(
     )
     reason_counts["Percentage_%"] = (reason_counts["RowCount"] / len(df) * 100).round(4)
 
-    # Báo cáo Before / After
     raw_spent = (df_raw["Quantity"] * df_raw["UnitPrice"]).sum()
     clean_spent = df_clean["TotalSpent"].sum()
     before_after = pd.DataFrame([
@@ -194,7 +160,6 @@ def build_cleaning_pipeline(
         {"Metric": "UnitPrice Max", "Before": float(df_raw["UnitPrice"].max()), "After": float(df_clean["UnitPrice"].max())},
     ])
 
-    # Xuất file
     clean_path = outdir / "cleaned_transactions.csv"
     ba_path = outdir / "cleaning_before_after.csv"
     sum_path = outdir / "cleaning_removal_summary.csv"
@@ -222,4 +187,3 @@ def main():
 
 if __name__ == "__main__":
     main()
-

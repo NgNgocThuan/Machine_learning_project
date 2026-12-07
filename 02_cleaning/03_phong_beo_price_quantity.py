@@ -1,52 +1,3 @@
-# -*- coding: utf-8 -*-
-"""
-NV3 - PHONG BÉO: Xử lý số lượng (Quantity) và đơn giá (UnitPrice) bất thường
-Dataset : Online Retail (UCI) - 541.909 dòng, 8 cột
-Đề tài  : Dự đoán khả năng khách hàng quay lại mua hàng bằng Decision Tree + SVM
-
-Cách dùng (dòng lệnh):
-    python price_quantity_cleaning.py --input Online_Retail.xlsx --outdir ket_qua
-    python price_quantity_cleaning.py --input Online_Retail.xlsx --outdir ket_qua --drop-cancel
-
-Cách dùng (import để tích hợp vào pipeline chung):
-    from price_quantity_cleaning import clean_price_quantity
-    df_clean, df_removed, report = clean_price_quantity(df_raw)
-
-Đầu ra:
-    price_quantity_report.csv        - báo cáo thống kê trước/sau xử lý
-    price_quantity_clean.csv         - dữ liệu sau xử lý (có cột TotalSpent)   [tuỳ chọn --save-clean]
-    price_quantity_removed.csv       - các dòng bị loại + lý do                [tuỳ chọn --save-clean]
-
-------------------------------------------------------------------------------
-QUY TẮC PHÂN LOẠI (mỗi dòng thuộc đúng 1 nhóm, xét theo thứ tự ưu tiên)
-------------------------------------------------------------------------------
- 1. NEGATIVE_PRICE     UnitPrice < 0                         -> LOẠI  (bút toán "Adjust bad debt")
- 2. ZERO_QTY           Quantity == 0                         -> LOẠI
- 3. STOCK_ADJUSTMENT   UnitPrice == 0 và Quantity < 0        -> LOẠI  (điều chỉnh kho: hỏng, mất, huỷ)
- 4. FREE_GIFT          UnitPrice == 0, Quantity > 0, có CustomerID -> LOẠI khỏi chi tiêu
-                                                                  (hàng tặng, TotalSpent = 0)
- 5. ZERO_PRICE_ENTRY   UnitPrice == 0, Quantity > 0, không CustomerID -> LOẠI
-                                                                  (lỗi nhập liệu / ghi chú nội bộ)
- 6. SPECIAL_CODE       StockCode không phải mã sản phẩm (POST, DOT, M, AMAZONFEE, ...) -> LOẠI
- 7. EXTREME_QTY        |Quantity| > ngưỡng log-IQR (k=3)     -> LOẠI  (đơn đặt nhầm rồi huỷ ngay; loại CẢ đơn
-                                                                  mua lẫn đơn huỷ để không lệch cặp)
- 8. CANCEL_RETURN      Hoá đơn bắt đầu bằng 'C', Quantity < 0 -> GIỮ (TotalSpent âm), hoặc LOẠI nếu --drop-cancel
- 9. NEG_QTY_OTHER      Quantity < 0 nhưng không phải hoá đơn 'C'   -> LOẠI
-10. NORMAL_SALE        Còn lại                               -> GIỮ
-
-CỜ CẢNH BÁO (chỉ đánh dấu, không loại; áp dụng cho dòng được giữ)
-    FLAG_HIGH_QTY      Quantity > ngưỡng log-IQR (k=1.5)             (khách sỉ, đơn lớn hợp lệ)
-    FLAG_PRICE_SUSPECT UnitPrice > 10 x hoặc < 0.1 x giá trung vị của chính StockCode đó
-    FLAG_HIGH_VALUE    |TotalSpent| > ngưỡng log-IQR (k=3)
-
-QUY TẮC TotalSpent
-    TotalSpent        = round(Quantity x UnitPrice, 2)
-    - NORMAL_SALE      : dương
-    - CANCEL_RETURN    : âm (hoàn tiền)  -> khi tính "số lần mua / tổng chi tiêu" chỉ cộng dòng TotalSpent > 0
-    - FREE_GIFT        : 0
-    TotalSpent_capped = TotalSpent bị chặn trên tại phân vị 99.9% (winsorize) - dùng cho SVM để tránh
-                        vài đơn khổng lồ làm lệch thang đo.
-"""
 import argparse
 import os
 import re
@@ -54,18 +5,14 @@ import re
 import numpy as np
 import pandas as pd
 
-# --------------------------------------------------------------------------
-# Tham số
-# --------------------------------------------------------------------------
-PRODUCT_CODE_RE = re.compile(r"^\d{5}")          # mã sản phẩm thật: bắt đầu bằng 5 chữ số
-IQR_K_EXTREME = 3.0                              # ngưỡng "cực đoan" (loại)
-IQR_K_HIGH = 1.5                                 # ngưỡng "cao" (chỉ cảnh báo)
-PRICE_RATIO_HIGH = 10.0                          # giá > 10 lần trung vị StockCode
-PRICE_RATIO_LOW = 0.1                            # giá < 0.1 lần trung vị StockCode
-MIN_ROWS_PER_STOCK = 5                           # số dòng tối thiểu để tính trung vị giá theo mã
-WINSOR_Q = 0.999                                 # phân vị chặn trên cho TotalSpent_capped
+PRODUCT_CODE_RE = re.compile(r"^\d{5}")
+IQR_K_EXTREME = 3.0
+IQR_K_HIGH = 1.5
+PRICE_RATIO_HIGH = 10.0
+PRICE_RATIO_LOW = 0.1
+MIN_ROWS_PER_STOCK = 5
+WINSOR_Q = 0.999
 
-# Hành động tương ứng với từng nhóm
 ACTION = {
     "NEGATIVE_PRICE": "Loại",
     "ZERO_QTY": "Loại",
@@ -93,11 +40,7 @@ DESCRIPTION = {
 CATEGORY_ORDER = list(ACTION.keys())
 
 
-# --------------------------------------------------------------------------
-# 1. Đọc dữ liệu
-# --------------------------------------------------------------------------
 def load_data(path: str) -> pd.DataFrame:
-    """Đọc file .xlsx hoặc .csv của Online Retail."""
     if path.lower().endswith((".xlsx", ".xls")):
         df = pd.read_excel(path)
     else:
@@ -105,17 +48,11 @@ def load_data(path: str) -> pd.DataFrame:
     return df
 
 
-# --------------------------------------------------------------------------
-# 2. Hàm hỗ trợ nhận diện
-# --------------------------------------------------------------------------
 def is_special_code(stock_code: pd.Series) -> pd.Series:
-    """True nếu StockCode KHÔNG phải mã sản phẩm (không bắt đầu bằng 5 chữ số).
-    Gồm: POST, DOT, M, C2, D, S, B, BANK CHARGES, AMAZONFEE, CRUK, PADS, gift_0001_xx, DCGS...."""
     return ~stock_code.astype(str).str.match(PRODUCT_CODE_RE)
 
 
 def is_cancel_invoice(invoice_no: pd.Series) -> pd.Series:
-    """True nếu số hoá đơn bắt đầu bằng 'C' (hoá đơn huỷ/trả hàng)."""
     return invoice_no.astype(str).str.upper().str.startswith("C")
 
 
@@ -130,7 +67,6 @@ _REASON_RULES = [
 
 
 def classify_zero_price_reason(description) -> str:
-    """Phân nhóm lý do của dòng UnitPrice = 0 dựa trên cột Description."""
     if description is None or (isinstance(description, float) and np.isnan(description)):
         return "Không có mô tả"
     text = str(description).strip()
@@ -144,18 +80,12 @@ def classify_zero_price_reason(description) -> str:
 
 
 def log_iqr_fence(values: pd.Series, k: float) -> float:
-    """Ngưỡng trên theo IQR trên thang log10 (phù hợp dữ liệu lệch phải mạnh).
-    fence = 10 ** (Q3 + k * IQR) với Q1,Q3,IQR tính trên log10(values), values > 0."""
     v = values[values > 0]
     q1, q3 = np.percentile(np.log10(v), [25, 75])
     return float(10 ** (q3 + k * (q3 - q1)))
 
 
-# --------------------------------------------------------------------------
-# 3. Thống kê UnitPrice <= 0
-# --------------------------------------------------------------------------
 def summarize_nonpositive_price(df: pd.DataFrame) -> pd.DataFrame:
-    """Thống kê các dòng UnitPrice <= 0 theo (loại, lý do)."""
     bad = df[df["UnitPrice"] <= 0].copy()
     cust = bad["CustomerID"].notna()
     bad["Loai"] = np.select(
@@ -170,23 +100,15 @@ def summarize_nonpositive_price(df: pd.DataFrame) -> pd.DataFrame:
     return out.reset_index(drop=True)
 
 
-# --------------------------------------------------------------------------
-# 4. Phát hiện bất thường
-# --------------------------------------------------------------------------
 def detect_price_quantity_anomalies(df: pd.DataFrame,
                                     k_extreme: float = IQR_K_EXTREME,
                                     k_high: float = IQR_K_HIGH):
-    """Gán nhóm (PQ_Category), hành động và các cờ cảnh báo cho từng dòng.
-
-    Trả về (df_annotated, thresholds) - df gốc không bị thay đổi.
-    """
     d = df.copy()
     q, p = d["Quantity"], d["UnitPrice"]
     cancel = is_cancel_invoice(d["InvoiceNo"])
     special = is_special_code(d["StockCode"])
     has_cust = d["CustomerID"].notna()
 
-    # Ngưỡng tính trên các dòng bán hàng "sạch" (qty>0, price>0, mã sản phẩm)
     base = (q > 0) & (p > 0) & ~special & ~cancel
     qty_extreme = log_iqr_fence(q[base], k_extreme)
     qty_high = log_iqr_fence(q[base], k_high)
@@ -211,7 +133,6 @@ def detect_price_quantity_anomalies(df: pd.DataFrame,
     d["PQ_Action"] = d["PQ_Category"].map(ACTION)
     d["PQ_Reason"] = np.where(p <= 0, d["Description"].map(classify_zero_price_reason), "")
 
-    # --- Cờ cảnh báo (chỉ cho dòng giữ lại) ---
     kept_sale = d["PQ_Category"].isin(["NORMAL_SALE", "CANCEL_RETURN"])
     sale_rows = d["PQ_Category"] == "NORMAL_SALE"
     grp = d[sale_rows].groupby("StockCode")["UnitPrice"]
@@ -234,12 +155,7 @@ def detect_price_quantity_anomalies(df: pd.DataFrame,
     return d, thresholds
 
 
-# --------------------------------------------------------------------------
-# 5. Tính TotalSpent
-# --------------------------------------------------------------------------
 def compute_total_spent(df: pd.DataFrame, winsor_q: float = WINSOR_Q) -> pd.DataFrame:
-    """TotalSpent = round(Quantity x UnitPrice, 2); FREE_GIFT -> 0.
-    Thêm TotalSpent_capped (chặn trên tại phân vị winsor_q của các dòng bán dương)."""
     d = df.copy()
     d["TotalSpent"] = (d["Quantity"] * d["UnitPrice"]).round(2)
     if "PQ_Category" in d.columns:
@@ -251,17 +167,7 @@ def compute_total_spent(df: pd.DataFrame, winsor_q: float = WINSOR_Q) -> pd.Data
     return d
 
 
-# --------------------------------------------------------------------------
-# 6. Xử lý chính
-# --------------------------------------------------------------------------
 def clean_price_quantity(df: pd.DataFrame, drop_cancel: bool = False):
-    """Hàm chính để tích hợp pipeline.
-
-    Trả về:
-        df_clean   : dữ liệu giữ lại, có thêm TotalSpent, TotalSpent_capped, các cờ FLAG_*
-        df_removed : dữ liệu bị loại kèm PQ_Category / PQ_Action / PQ_Reason
-        report     : DataFrame báo cáo trước/sau (ghi ra price_quantity_report.csv)
-    """
     annotated, thr = detect_price_quantity_anomalies(df)
     drop_cats = [c for c, a in ACTION.items() if a.startswith("Loại")]
     if drop_cancel:
@@ -274,9 +180,6 @@ def clean_price_quantity(df: pd.DataFrame, drop_cancel: bool = False):
     return df_clean, df_removed, report
 
 
-# --------------------------------------------------------------------------
-# 7. Báo cáo
-# --------------------------------------------------------------------------
 def _stats_rows(label, d, col):
     s = d[col]
     return [
@@ -290,7 +193,6 @@ def _stats_rows(label, d, col):
 
 
 def build_report(df_before, annotated, df_after, thr, drop_cancel=False) -> pd.DataFrame:
-    """Báo cáo dạng bảng dài: Nhom | ChiTieu | GiaTri | TyLe_% | HanhDong | GhiChu."""
     n = len(df_before)
     rows = []
 
@@ -298,7 +200,6 @@ def build_report(df_before, annotated, df_after, thr, drop_cancel=False) -> pd.D
         rows.append({"Nhom": nhom, "ChiTieu": chi_tieu, "GiaTri": gia_tri,
                      "TyLe_%": ty_le, "HanhDong": hanh_dong, "GhiChu": ghi_chu})
 
-    # a) Tổng quan
     add("1. Tổng quan", "Số dòng trước xử lý", n)
     add("1. Tổng quan", "Số dòng sau xử lý", len(df_after), round(len(df_after) / n * 100, 2))
     add("1. Tổng quan", "Số dòng bị loại", n - len(df_after), round((n - len(df_after)) / n * 100, 2))
@@ -309,18 +210,15 @@ def build_report(df_before, annotated, df_after, thr, drop_cancel=False) -> pd.D
     add("1. Tổng quan", "Quantity < 0", int((df_before.Quantity < 0).sum()),
         round((df_before.Quantity < 0).mean() * 100, 3))
 
-    # b) Phân loại từng nhóm
     vc = annotated["PQ_Category"].value_counts()
     for c in CATEGORY_ORDER:
         k = int(vc.get(c, 0))
         act = ACTION[c] + (" (đã loại do --drop-cancel)" if c == "CANCEL_RETURN" and drop_cancel else "")
         add("2. Phân loại", c, k, round(k / n * 100, 3), act, DESCRIPTION[c])
 
-    # c) Chi tiết UnitPrice <= 0
     for _, r in summarize_nonpositive_price(df_before).iterrows():
         add("3. UnitPrice <= 0", f"{r['Loai']} | {r['LyDo']}", int(r["SoDong"]), r["TyLe_%"])
 
-    # d) Ngưỡng & cờ
     add("4. Ngưỡng", "Quantity cực đoan (log-IQR k=3)", round(thr["qty_extreme"], 1), None, "Loại nếu vượt")
     add("4. Ngưỡng", "Quantity cao (log-IQR k=1.5)", round(thr["qty_high"], 1), None, "Cảnh báo")
     add("4. Ngưỡng", "TotalSpent cao (log-IQR k=3)", round(thr["value_extreme"], 1), None, "Cảnh báo")
@@ -334,7 +232,6 @@ def build_report(df_before, annotated, df_after, thr, drop_cancel=False) -> pd.D
         k = int(df_after[flag].sum())
         add("5. Cờ cảnh báo (giữ lại)", flag, k, round(k / len(df_after) * 100, 3), "Chỉ đánh dấu", desc)
 
-    # e) Trước/sau
     for col in ["Quantity", "UnitPrice"]:
         for r in _stats_rows("Trước", df_before, col) + _stats_rows("Sau", df_after, col):
             add("6. Trước/Sau", f"{r[0]} | {r[1]}", r[2])
@@ -344,9 +241,6 @@ def build_report(df_before, annotated, df_after, thr, drop_cancel=False) -> pd.D
     return pd.DataFrame(rows)
 
 
-# --------------------------------------------------------------------------
-# 8. Chạy dòng lệnh
-# --------------------------------------------------------------------------
 def main():
     ap = argparse.ArgumentParser(description="Xử lý Quantity / UnitPrice bất thường - Online Retail")
     ap.add_argument("--input", required=True, help="Online_Retail.xlsx hoặc .csv")

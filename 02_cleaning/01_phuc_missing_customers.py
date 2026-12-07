@@ -1,34 +1,14 @@
-"""
-NV1 - Xử lý khách hàng thiếu mã định danh (CustomerID) - Online Retail.
-
-Nguyên tắc:
-  * KHÔNG đọc-ghi đè file gốc; mọi hàm làm việc trên bản copy.
-  * KHÔNG tự bịa CustomerID. Thiếu CustomerID là thiếu theo CẢ HÓA ĐƠN
-    (3.710 hóa đơn thiếu toàn bộ dòng, không có hóa đơn nào thiếu một phần),
-    nên không thể suy ra từ các dòng cùng InvoiceNo. Suy theo (thời điểm + quốc gia)
-    chỉ đúng ~11,6% -> không đủ tin cậy (xem phần '6. Kiểm tra xác định khách' trong báo cáo).
-
-Cách dùng (dòng lệnh):
-    python handle_missing_customers.py Online_Retail.xlsx --report missing_customers_report.csv
-    python handle_missing_customers.py Online_Retail.xlsx --save-clean clean.csv --save-unidentified unid.csv
-
-Cách dùng (import):
-    from handle_missing_customers import handle_missing_customers
-    known, unidentified, report = handle_missing_customers(df)
-"""
 from __future__ import annotations
 
 import argparse
 
 import pandas as pd
 
-# Mã đặc biệt không phải sản phẩm (phí, bưu phí, thủ công, chiết khấu...)
 NON_PRODUCT_CODES = {
     "POST", "DOT", "M", "S", "D", "C2", "B", "PADS",
     "BANK CHARGES", "AMAZONFEE", "CRUK",
 }
 
-# Thứ tự quy tắc: dòng khớp quy tắc đầu tiên sẽ được gán lý do đó.
 RULE_DESCRIPTIONS = {
     "R1_ADJUSTMENT_INVOICE": "Hóa đơn điều chỉnh nợ xấu (InvoiceNo bắt đầu bằng 'A') -> loại",
     "R2_MISSING_DESCRIPTION": "Thiếu Description (toàn bộ UnitPrice = 0, là điều chỉnh kho) -> loại",
@@ -41,10 +21,8 @@ RULE_DESCRIPTIONS = {
 
 
 def classify_missing_rows(df: pd.DataFrame) -> pd.Series:
-    """Trả về Series lý do xử lý cho mỗi dòng thiếu CustomerID (index khớp df)."""
     inv = df["InvoiceNo"].astype(str)
     reason = pd.Series("R6_ANONYMOUS_SALE", index=df.index)
-    # Gán từ ưu tiên thấp -> cao để quy tắc đứng trước ghi đè cuối cùng.
     reason[(df["UnitPrice"] <= 0) | (df["Quantity"] <= 0)] = "R5_INVALID_VALUE"
     reason[df["StockCode"].astype(str).str.upper().isin(NON_PRODUCT_CODES)] = "R4_NON_PRODUCT_CODE"
     reason[inv.str.startswith("C")] = "R3_CANCELLED"
@@ -54,15 +32,6 @@ def classify_missing_rows(df: pd.DataFrame) -> pd.Series:
 
 
 def handle_missing_customers(df: pd.DataFrame):
-    """
-    Xử lý dòng thiếu CustomerID.
-
-    Trả về (known, unidentified, report):
-      known        : các dòng có CustomerID (CustomerID ép về chuỗi số nguyên) -> dùng cho mô hình.
-      unidentified : các dòng thiếu CustomerID, thêm cột `missing_reason` (R1..R6).
-      report       : DataFrame báo cáo, cột tiếng Việt (xuất ra missing_customers_report.csv).
-    df gốc không bị thay đổi.
-    """
     df = df.copy()
     df["InvoiceNo"] = df["InvoiceNo"].astype(str)
     miss = df["CustomerID"].isna()
@@ -77,9 +46,6 @@ def handle_missing_customers(df: pd.DataFrame):
     return known, unidentified, report
 
 
-# ----------------------------------------------------------------------------
-# Báo cáo
-# ----------------------------------------------------------------------------
 COLS = ["Phần", "Hạng mục", "Chỉ tiêu", "Số lượng", "Cơ sở (mẫu số)", "Tỷ lệ (%)", "Ghi chú"]
 
 
@@ -89,7 +55,6 @@ def _row(section, item, metric, count, base=None, note=""):
 
 
 def _inference_test(df: pd.DataFrame):
-    """Đo độ tin cậy của việc suy CustomerID theo (InvoiceDate + Country) trên dữ liệu ĐÃ biết."""
     inv = df.groupby("InvoiceNo").agg(cid=("CustomerID", "first"),
                                       t=("InvoiceDate", "first"),
                                       c=("Country", "first"))
@@ -105,7 +70,6 @@ def _inference_test(df: pd.DataFrame):
 
 
 def _adjacent_same_customer(df: pd.DataFrame):
-    """Trong các hóa đơn bán (số) đã biết khách, sắp theo số hóa đơn: bao nhiêu cặp liền kề cùng 1 khách."""
     inv = df[df["CustomerID"].notna()].groupby("InvoiceNo")["CustomerID"].first().reset_index()
     inv = inv[inv["InvoiceNo"].str.fullmatch(r"\d+")]
     inv["n"] = inv["InvoiceNo"].astype(int)
@@ -122,7 +86,6 @@ def build_report(df: pd.DataFrame, unidentified: pd.DataFrame) -> pd.DataFrame:
     rev = (df["Quantity"] * df["UnitPrice"]).where(valid, 0.0)
     out = []
 
-    # 1. Tổng quan
     out += [
         _row("1. Tổng quan", "Toàn bộ dữ liệu", "Tổng số dòng giao dịch", n, n),
         _row("1. Tổng quan", "CustomerID", "Dòng thiếu CustomerID", n_miss, n),
@@ -138,7 +101,6 @@ def build_report(df: pd.DataFrame, unidentified: pd.DataFrame) -> pd.DataFrame:
              int(df[miss].duplicated().sum()), n_miss),
     ]
 
-    # 2. Mức hóa đơn
     inv = df.groupby("InvoiceNo")["CustomerID"].agg(n="size", miss=lambda s: s.isna().sum(), uniq="nunique")
     k = len(inv)
     out += [
@@ -177,7 +139,6 @@ def build_report(df: pd.DataFrame, unidentified: pd.DataFrame) -> pd.DataFrame:
     out.append(_row("5. Theo quốc gia", "(tổng hợp)", "Số quốc gia không có dòng thiếu CustomerID",
                     n_ctry - int(df.loc[miss, "Country"].nunique()), n_ctry))
 
-    # 6. Khả năng xác định khách hàng
     groups, same, covered, n_mi = _inference_test(df)
     adj_same, adj_total = _adjacent_same_customer(df)
     out += [
@@ -195,7 +156,6 @@ def build_report(df: pd.DataFrame, unidentified: pd.DataFrame) -> pd.DataFrame:
              "Xử lý theo quy tắc R1-R6"),
     ]
 
-    # 7. Kết quả theo quy tắc
     total_u = len(unidentified)
     for r, desc in RULE_DESCRIPTIONS.items():
         g = unidentified[unidentified["missing_reason"] == r]
@@ -203,23 +163,21 @@ def build_report(df: pd.DataFrame, unidentified: pd.DataFrame) -> pd.DataFrame:
         out.append(_row("7. Quy tắc xử lý", r, "Số hóa đơn", int(g["InvoiceNo"].nunique()),
                         int(unidentified["InvoiceNo"].nunique())))
 
-    # 8. Mã sản phẩm thiếu nhiều nhất
     top = unidentified["StockCode"].value_counts().head(10)
     for code, c in top.items():
         d = df.loc[(df["StockCode"] == code) & df["Description"].notna(), "Description"]
         out.append(_row("8. Top mã sản phẩm thiếu CustomerID", code, "Số dòng thiếu CustomerID", int(c), total_u,
                         d.mode().iloc[0] if len(d) else "(thiếu mô tả)"))
     rep = pd.DataFrame(out, columns=COLS)
-    for c in ("Số lượng", "Cơ sở (mẫu số)"):  # số nguyên hiển thị 135080 thay vì 135080.0
+    for c in ("Số lượng", "Cơ sở (mẫu số)"):
         rep[c] = pd.Series([int(v) if pd.notna(v) and float(v).is_integer() else v for v in rep[c]],
                            index=rep.index, dtype=object)
     return rep
 
 
-# ----------------------------------------------------------------------------
 def _load(path: str) -> pd.DataFrame:
     if path.lower().endswith((".xlsx", ".xls")):
-        return pd.read_excel(path)  # chỉ đọc, không ghi lại
+        return pd.read_excel(path)
     return pd.read_csv(path, parse_dates=["InvoiceDate"])
 
 

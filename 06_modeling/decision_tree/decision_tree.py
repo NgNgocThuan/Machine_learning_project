@@ -1,8 +1,3 @@
-# -*- coding: utf-8 -*-
-"""
-Model 1: Decision Tree Classifier dự đoán khả năng khách hàng quay lại mua hàng (Return = 0/1).
-"""
-
 from __future__ import annotations
 
 import sys
@@ -13,7 +8,7 @@ from sklearn.model_selection import GridSearchCV
 from sklearn.tree import DecisionTreeClassifier, export_text
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from common import (  # noqa: E402
+from common import (
     CM_DIR,
     FIG_DIR,
     FEATURE_COLS,
@@ -43,7 +38,6 @@ def train_and_evaluate() -> dict:
     grid.fit(X_train, y_train)
     best_model = grid.best_estimator_
 
-    # Đánh giá trên Train & Test để kiểm tra overfitting
     train_pred = best_model.predict(X_train)
     test_pred = best_model.predict(X_test)
     test_prob = best_model.predict_proba(X_test)[:, 1]
@@ -51,10 +45,8 @@ def train_and_evaluate() -> dict:
     train_metrics = compute_metrics(y_train, train_pred)
     test_metrics = compute_metrics(y_test, test_pred, test_prob)
 
-    # Lưu Confusion Matrix
     cm_df = save_confusion_matrix(y_test, test_pred, CM_DIR / "decision_tree_cm.csv")
 
-    # Lưu Feature Importance
     FIG_DIR.mkdir(parents=True, exist_ok=True)
     fi_df = pd.DataFrame({
         "Feature": FEATURE_COLS,
@@ -62,7 +54,6 @@ def train_and_evaluate() -> dict:
     }).sort_values("Importance", ascending=False).reset_index(drop=True)
     fi_df.to_csv(FIG_DIR / "decision_tree_feature_importance.csv", index=False, encoding="utf-8-sig")
 
-    # Lưu Decision Rules (tối đa depth=3 để dễ đọc trong báo cáo)
     rules_txt = export_text(best_model, feature_names=FEATURE_COLS, max_depth=3)
     (FIG_DIR / "decision_tree_rules.txt").write_text(rules_txt, encoding="utf-8")
 
@@ -86,4 +77,3 @@ def train_and_evaluate() -> dict:
 
 if __name__ == "__main__":
     train_and_evaluate()
-

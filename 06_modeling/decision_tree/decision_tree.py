@@ -34,7 +34,7 @@ def train_and_evaluate() -> dict:
     }
 
     grid = GridSearchCV(
-        DecisionTreeClassifier(random_state=42),
+        DecisionTreeClassifier(criterion="entropy", random_state=42),
         param_grid=param_grid,
         cv=5,
         scoring="f1",
